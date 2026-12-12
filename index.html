@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>玄机堂 · 601班小组</title>
+<meta name="description" content="东莞市莞城实验小学 601 班玄机堂小组 —— 一个纪律与学习并存的小组。">
+<meta name="theme-color" content="#f4f2fb">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🏯</text></svg>">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=ZCOOL+KuaiLe&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<style>
+:root {
+  --ink: #474354;
+  --ink-soft: rgba(71, 67, 84, .62);
+  --ink-faint: rgba(71, 67, 84, .38);
+  --card: rgba(255, 255, 255, .55);
+  --card-line: rgba(255, 255, 255, .78);
+  --ease: cubic-bezier(.23, .8, .26, 1);
+  --pop: cubic-bezier(.19, 1, .22, 1);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "ZCOOL KuaiLe", "Yuanti SC", "幼圆", "YouYuan", "PingFang SC",
+    "HarmonyOS Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: #f4f2fb;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection { background: rgba(169, 180, 255, .4); }
+
+/* ---------- 舞台与画面切换 ---------- */
+.stage { position: fixed; inset: 0; overflow: hidden; perspective: 1200px; }
+
+.panel {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8.5vh) scale(.982) rotateX(2.2deg);
+  transition:
+    opacity .5s cubic-bezier(.4, 0, .2, 1),
+    transform 1.05s var(--pop),
+    filter .5s ease;
+  will-change: opacity, transform, filter;
+}
+.panel.above { transform: translateY(-8.5vh) scale(.982) rotateX(-2.2deg); }
+.panel.below { transform: translateY(8.5vh) scale(.982) rotateX(2.2deg); }
+.panel.active {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  pointer-events: auto;
+  z-index: 2;
+}
+/* 刚离开的一屏：更快抽离并轻微虚化，给新画面让出景深 */
+.panel.leaving {
+  transition:
+    opacity .42s cubic-bezier(.4, 0, .2, 1),
+    transform .8s cubic-bezier(.4, 0, .2, 1),
+    filter .5s ease;
+  filter: blur(3px);
+}
+
+/* ---------- 每屏一款清新渐变 ---------- */
+.p1 { background: linear-gradient(160deg, #fff3ea 0%, #f4eefe 48%, #e4f3ff 100%); --b1: rgba(255,199,178,.52); --b2: rgba(186,196,255,.46); }
+.p2 { background: linear-gradient(160deg, #eafbf2 0%, #e5f5ff 100%);               --b1: rgba(151,232,199,.48); --b2: rgba(148,206,255,.42); }
+.p3 { background: linear-gradient(160deg, #e9f1ff 0%, #f1ebff 100%);               --b1: rgba(156,193,255,.46); --b2: rgba(198,172,255,.42); }
+.p4 { background: linear-gradient(160deg, #f0f9eb 0%, #fdf6e6 100%);               --b1: rgba(175,225,155,.42); --b2: rgba(250,222,158,.44); }
+.p5 { background: linear-gradient(160deg, #fff0e4 0%, #ffe8ef 100%);               --b1: rgba(255,193,148,.46); --b2: rgba(255,168,193,.44); }
+.p6 { background: linear-gradient(160deg, #f2edff 0%, #e6f1ff 100%);               --b1: rgba(189,169,255,.44); --b2: rgba(148,193,255,.42); }
+.p7 { background: linear-gradient(160deg, #fff7e8 0%, #ffeae1 100%);               --b1: rgba(255,213,148,.46); --b2: rgba(255,183,158,.42); }
+
+/* 缓缓漂移的柔光，让画面“活”起来 */
+.panel::before, .panel::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  width: 52vmax;
+  height: 52vmax;
+  top: -16vmax;
+  right: -14vmax;
+  background: radial-gradient(closest-side, var(--b1), transparent 72%);
+  animation: drift 24s ease-in-out infinite alternate;
+}
+.panel::after {
+  width: 44vmax;
+  height: 44vmax;
+  top: auto;
+  right: auto;
+  left: -13vmax;
+  bottom: -15vmax;
+  background: radial-gradient(closest-side, var(--b2), transparent 72%);
+  animation-duration: 30s;
+  animation-delay: -10s;
+}
+@keyframes drift {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-3.5vmax, 3.5vmax) scale(1.14); }
+}
+
+/* ---------- 版心 ---------- */
+.wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  padding: clamp(22px, 5vmin, 64px) clamp(20px, 6vmin, 72px);
+  scrollbar-width: none;
+}
+.wrap::-webkit-scrollbar { width: 0; height: 0; }
+
+.box { margin: auto; width: 100%; max-width: 840px; }
+.center { text-align: center; }
+
+/* ---------- 文字 ---------- */
+.kicker {
+  font-size: clamp(.76rem, 1.7vw, .92rem);
+  letter-spacing: .42em;
+  color: var(--ink-faint);
+  margin-bottom: clamp(12px, 2.4vmin, 20px);
+}
+h1.hero {
+  font-size: clamp(3.5rem, 14vw, 8rem);
+  font-weight: 400;
+  letter-spacing: .14em;
+  text-indent: .14em;
+  line-height: 1.12;
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .p1 .hero {
+    background: linear-gradient(140deg, #56506e 20%, #7f74d6 82%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+h2 {
+  font-size: clamp(1.85rem, 5.2vw, 3rem);
+  font-weight: 400;
+  letter-spacing: .12em;
+  margin-bottom: clamp(16px, 3.6vmin, 30px);
+}
+.sub {
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  letter-spacing: 1.3em;
+  text-indent: 1.3em;
+  color: var(--ink-soft);
+  margin-top: clamp(8px, 2vmin, 16px);
+}
+.tagline {
+  margin-top: clamp(26px, 5vmin, 44px);
+  font-size: clamp(.95rem, 2.3vw, 1.15rem);
+  letter-spacing: .24em;
+  text-indent: .24em;
+  color: var(--ink-soft);
+  position: relative;
+  padding-top: clamp(16px, 3vmin, 22px);
+}
+.tagline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 52px;
+  height: 1px;
+  background: var(--ink-faint);
+}
+
+/* ---------- 成员 ---------- */
+.members {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(10px, 2vmin, 16px);
+  margin-bottom: clamp(16px, 3.4vmin, 28px);
+}
+.members li {
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 18px;
+  padding: clamp(12px, 2.6vmin, 20px) 8px;
+  text-align: center;
+  box-shadow: 0 14px 34px rgba(104, 96, 150, .09);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.members li:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 44px rgba(104, 96, 150, .15);
+}
+.role {
+  display: block;
+  font-size: clamp(.7rem, 1.6vw, .82rem);
+  letter-spacing: .34em;
+  text-indent: .34em;
+  color: var(--ink-soft);
+  margin-bottom: 7px;
+}
+.name {
+  display: block;
+  font-size: clamp(1.3rem, 3.2vw, 1.75rem);
+  letter-spacing: .1em;
+}
+.foot {
+  text-align: center;
+  font-size: clamp(.88rem, 2vw, 1.02rem);
+  letter-spacing: .26em;
+  text-indent: .26em;
+  color: var(--ink-soft);
+}
+
+/* ---------- 学习五条 ---------- */
+.steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.8vmin, 14px);
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: clamp(13px, 2.6vmin, 20px);
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: 16px;
+  padding: clamp(11px, 2.2vmin, 16px) clamp(14px, 2.8vmin, 22px);
+  box-shadow: 0 12px 28px rgba(96, 104, 160, .08);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.num {
+  flex: 0 0 auto;
+  width: clamp(36px, 6vmin, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(.95rem, 2.2vw, 1.15rem);
+  color: #7b6fd0;
+  background: rgba(255, 255, 255, .8);
+  box-shadow: inset 0 0 0 1px rgba(123, 111, 208, .18);
+}
+.steps p {
+  font-size: clamp(.98rem, 2.4vw, 1.24rem);
+  line-height: 1.8;
+  letter-spacing: .05em;
+}
+
+/* ---------- 正文与短诗（字号统一） ---------- */
+.copy p {
+  font-size: clamp(1.02rem, 2.6vw, 1.38rem);
+  line-height: 2;
+  letter-spacing: .07em;
+  margin-bottom: .4em;
+}
+.copy.center p { margin-bottom: 1em; }
+
+.poem { max-width: 660px; }
+.poem p {
+  font-size: clamp(1.08rem, 2.9vw, 1.5rem);
+  line-height: 2.2;
+  letter-spacing: .12em;
+}
+
+/* ---------- 内容逐条浮现：磨砂渐清晰 + 按方向退场 ---------- */
+.js .panel .rv {
+  opacity: 0;
+  transition:
+    opacity .45s cubic-bezier(.4, 0, .2, 1),
+    transform .55s cubic-bezier(.4, 0, .2, 1),
+    filter .45s ease,
+    letter-spacing .5s ease,
+    text-indent .5s ease;
+}
+.js .panel.below .rv { transform: translateY(30px) scale(.988); filter: blur(6px); }
+.js .panel.above .rv { transform: translateY(-20px) scale(.992); filter: blur(6px); }
+.js .panel.active .rv {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity .7s var(--pop),
+    transform .95s var(--pop),
+    filter .85s ease;
+  transition-delay: calc(.14s + var(--i, 0) * .075s);
+}
+
+/* 封面主标题：字距先绽放再优雅收紧 */
+.js .p1 .hero { letter-spacing: .3em; text-indent: .3em; }
+.js .p1.active .hero {
+  letter-spacing: .14em;
+  text-indent: .14em;
+  transition:
+    opacity .7s var(--pop),
+    transform .95s var(--pop),
+    filter .85s ease,
+    letter-spacing 1.35s var(--pop),
+    text-indent 1.35s var(--pop);
+  transition-delay: calc(.14s + var(--i, 0) * .075s);
+}
+
+/* ---------- 界面小部件 ---------- */
+.dots {
+  position: fixed;
+  right: clamp(10px, 2.6vmin, 24px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: rgba(71, 67, 84, .26);
+  transition: height .5s var(--pop), background .3s ease,
+    transform .35s var(--pop), box-shadow .35s ease;
+}
+.dot:hover { background: rgba(71, 67, 84, .5); transform: scale(1.4); }
+.dot.on {
+  height: 26px;
+  background: rgba(71, 67, 84, .62);
+  box-shadow: 0 0 0 3.5px rgba(123, 111, 208, .16);
+}
+.dot:focus-visible { outline: 2px solid rgba(123, 111, 208, .8); outline-offset: 2px; }
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 20;
+  background: rgba(123, 111, 208, .1);
+}
+.progress i {
+  display: block;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(90deg, #ffb9a2, #a9b4ff 55%, #93d3f5);
+  transform-origin: left;
+  transform: scaleX(calc(1 / 7));
+  transition: transform .9s var(--pop);
+}
+
+.brand {
+  position: fixed;
+  top: clamp(14px, 3vmin, 26px);
+  left: clamp(16px, 3.4vmin, 30px);
+  z-index: 20;
+  font-size: .8rem;
+  letter-spacing: .34em;
+  color: var(--ink-faint);
+  transition: opacity .6s ease;
+  pointer-events: none;
+}
+.brand.dim { opacity: 0; }
+
+.pager {
+  position: fixed;
+  left: clamp(16px, 3.4vmin, 30px);
+  bottom: clamp(14px, 3vmin, 26px);
+  z-index: 20;
+  font-size: .78rem;
+  letter-spacing: .3em;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+.pager b {
+  display: inline-block;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.pager b.tick { animation: rise .55s var(--pop) both; }
+@keyframes rise {
+  0%   { opacity: 0; transform: translateY(9px); filter: blur(3px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(14px, 3vmin, 26px);
+  z-index: 20;
+  font-size: .74rem;
+  letter-spacing: .3em;
+  color: var(--ink-faint);
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity .9s ease;
+  animation: bob 2.8s ease-in-out infinite;
+}
+.hint.hide { opacity: 0; animation-play-state: paused; }
+@keyframes bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50%      { transform: translate(-50%, 6px); }
+}
+
+/* ---------- 响应式微调 ---------- */
+@media (max-width: 640px) {
+  .members { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-height: 680px) {
+  .kicker { margin-bottom: 8px; }
+  h2 { margin-bottom: 12px; }
+  .steps { gap: 7px; }
+  .steps li { padding: 8px 16px; }
+  .copy p { line-height: 1.75; }
+  .members { gap: 8px; margin-bottom: 12px; }
+  .poem p { line-height: 1.95; }
+}
+/* 系统要求"减少动态"时：保留柔和淡入淡出，只省略位移与模糊 */
+@media (prefers-reduced-motion: reduce) {
+  .panel, .js .panel .rv { transform: none !important; filter: none !important; }
+  .panel { transition: opacity .3s ease !important; }
+  .js .panel .rv { transition: opacity .25s ease !important; }
+  .js .panel.active .rv { transition-delay: calc(var(--i, 0) * .03s) !important; }
+  .js .p1 .hero { letter-spacing: .14em !important; text-indent: .14em !important; }
+  .panel::before, .panel::after, .hint, .pager b.tick { animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<main class="stage">
+
+  <!-- 1 · 封面 -->
+  <section class="panel p1" aria-label="封面">
+    <div class="wrap">
+      <div class="box center">
+        <p class="kicker rv">东莞市莞城实验小学 · 601 班</p>
+        <h1 class="hero rv">玄机堂</h1>
+        <p class="sub rv">小组</p>
+        <p class="tagline rv">一个纪律与学习并存的小组</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · 成员 -->
+  <section class="panel p2" aria-label="成员" aria-hidden="true">
+    <div class="wrap">
+      <div class="box">
+        <p class="kicker rv">02 · 成员</p>
+        <h2 class="rv">我们都有谁？</h2>
+        <ul class="members">
+          <li class="rv"><span class="role">掌门</span><span class="name">小麦</span></li>
+          <li class="rv"><span class="role">试丹</span><span class="name">小彤</span></li>
+          <li class="rv"><span class="role">副掌门</span><span class="name">小贺</span></li>
+          <li class="rv"><span class="role">丹房</span><span class="name">小雯</span></li>
+          <li class="rv"><span class="role">组员</span><span class="name">小何</span></li>
+          <li class="rv"><span class="role">组员</span><span class="name">小卢</span></li>
+        </ul>
+        <p class="foot rv">这几个人，缺一不可</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · 学习 -->
+  <section class="panel p3" aria-label="学习方法" aria-hidden="true">
+    <div class="wrap">
+      <div class="box">
+        <p class="kicker rv">03 · 学习</p>
+        <h2 class="rv">学习怎么做？</h2>
+        <ol class="steps">
+          <li class="rv"><span class="num">一</span><p>勤思考🤔️，不会的题，自己先想想</p></li>
+          <li class="rv"><span class="num">二</span><p>请教别人，实在不行，问老师，问同学</p></li>
+          <li class="rv"><span class="num">三</span><p>构建自己的方式🔨，自己最了解自己，要怎么做自己定</p></li>
+          <li class="rv"><span class="num">四</span><p>讲题，最好的学是教</p></li>
+          <li class="rv"><span class="num">五</span><p>借助工具🔧，但别乱用！</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · 纪律 -->
+  <section class="panel p4" aria-label="纪律" aria-hidden="true">
+    <div class="wrap">
+      <div class="box">
+        <p class="kicker rv">04 · 纪律</p>
+        <h2 class="rv">纪律要做好</h2>
+        <div class="copy">
+          <p class="rv">听从老师，掌门安排，遵守校规班规</p>
+          <p class="rv">落实学校六 jìng，三度音</p>
+          <p class="rv">课间不乱跑，不骂人</p>
+          <p class="rv">犯了错主动承认，知错就改，甘愿接受处罚</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · 活动 -->
+  <section class="panel p5" aria-label="活动" aria-hidden="true">
+    <div class="wrap">
+      <div class="box center">
+        <p class="kicker rv">05 · 活动</p>
+        <h2 class="rv">我们的活动</h2>
+        <div class="copy center">
+          <p class="rv">课间玩得好，积极参加学校/班级活动</p>
+          <p class="rv">输了不要紧，过程最重要</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · 团体（无标题，字号一致） -->
+  <section class="panel p6" aria-label="团体" aria-hidden="true">
+    <div class="wrap">
+      <div class="box center poem">
+        <p class="rv">我们是个团体</p>
+        <p class="rv">每个人都是这个团体的</p>
+        <p class="rv">一份子</p>
+        <p class="rv">同舟共济，不分离，有福一起享，</p>
+        <p class="rv">有难一同当</p>
+        <p class="rv">每个人都有自己的优缺点</p>
+        <p class="rv">去包容</p>
+        <p class="rv">不指责</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · 结语（无标题，字号一致） -->
+  <section class="panel p7" aria-label="结语" aria-hidden="true">
+    <div class="wrap">
+      <div class="box center poem">
+        <p class="rv">别背太大的压力</p>
+        <p class="rv">别怕困难</p>
+        <p class="rv">当下就是最好哒</p>
+        <p class="rv">你不是一个人在前进！</p>
+        <p class="rv">不开心了去沟通</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="dots" aria-label="画面导航">
+  <button class="dot" type="button" aria-label="第 1 屏：封面"></button>
+  <button class="dot" type="button" aria-label="第 2 屏：成员"></button>
+  <button class="dot" type="button" aria-label="第 3 屏：学习"></button>
+  <button class="dot" type="button" aria-label="第 4 屏：纪律"></button>
+  <button class="dot" type="button" aria-label="第 5 屏：活动"></button>
+  <button class="dot" type="button" aria-label="第 6 屏：团体"></button>
+  <button class="dot" type="button" aria-label="第 7 屏：结语"></button>
+</nav>
+
+<div class="progress" aria-hidden="true"><i id="pagerBar"></i></div>
+<div class="brand" id="brand">玄机堂 · 601班</div>
+<div class="pager" aria-hidden="true"><b id="pagerCur">01</b> / 07</div>
+<div class="hint" id="hint">滚动或滑动切换画面</div>
+
+<noscript>
+  <style>
+    body { overflow: auto; }
+    .stage { position: static; }
+    .panel { position: relative; inset: auto; opacity: 1; transform: none; pointer-events: auto; }
+    .wrap { position: relative; inset: auto; overflow: visible; min-height: 100vh; }
+    .dots, .progress, .brand, .pager, .hint { display: none; }
+  </style>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var panels = [].slice.call(document.querySelectorAll('.panel'));
+  var dots = [].slice.call(document.querySelectorAll('.dot'));
+  var pagerCur = document.getElementById('pagerCur');
+  var pagerBar = document.getElementById('pagerBar');
+  var hint = document.getElementById('hint');
+  var brand = document.getElementById('brand');
+  var total = panels.length;
+  var cur = 0;
+  var lock = false;
+  var timer = null;
+
+  /* 给每屏内的元素编上出场序号 */
+  panels.forEach(function (panel) {
+    [].forEach.call(panel.querySelectorAll('.rv'), function (el, i) {
+      el.style.setProperty('--i', i);
+    });
+  });
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function apply(n, from) {
+    panels.forEach(function (panel, i) {
+      panel.classList.remove('leaving');
+      panel.classList.toggle('active', i === n);
+      panel.classList.toggle('above', i < n);
+      panel.classList.toggle('below', i > n);
+      if (i === from && from !== n) panel.classList.add('leaving');
+      panel.setAttribute('aria-hidden', i === n ? 'false' : 'true');
+    });
+    dots.forEach(function (dot, i) { dot.classList.toggle('on', i === n); });
+    if (pagerCur) {
+      var label = pad(n + 1);
+      if (pagerCur.textContent !== label) {
+        pagerCur.textContent = label;
+        pagerCur.classList.remove('tick');
+        void pagerCur.offsetWidth;
+        pagerCur.classList.add('tick');
+      }
+    }
+    if (pagerBar) pagerBar.style.transform = 'scaleX(' + ((n + 1) / total) + ')';
+    if (brand) brand.classList.toggle('dim', n === 0);
+    try { history.replaceState(null, '', '#' + (n + 1)); } catch (err) {}
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (lock || n === cur) return;
+    lock = true;
+    var from = cur;
+    cur = n;
+    apply(n, from);
+    if (hint) hint.classList.add('hide');
+    clearTimeout(timer);
+    timer = setTimeout(function () { lock = false; }, 900);
+  }
+
+  /* 支持 #1 ~ #7 直达某屏 */
+  var startHash = (location.hash || '').match(/^#([1-7])$/);
+  cur = startHash ? Number(startHash[1]) - 1 : 0;
+  if (cur > total - 1) cur = total - 1;
+  apply(cur);
+
+  /* 滚轮：画面内容自身可滚动时优先滚动内容 */
+  window.addEventListener('wheel', function (e) {
+    if (lock) return;
+    var delta = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
+    if (Math.abs(delta) < 10) return;
+    var wrap = e.target && e.target.closest ? e.target.closest('.wrap') : null;
+    if (wrap && wrap.scrollHeight > wrap.clientHeight + 2) {
+      var atTop = wrap.scrollTop <= 1;
+      var atBottom = wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 1;
+      if (delta > 0 && !atBottom) return;
+      if (delta < 0 && !atTop) return;
+    }
+    go(cur + (delta > 0 ? 1 : -1));
+  }, { passive: true });
+
+  /* 触屏滑动 */
+  var touchY = null;
+  var touchWrap = null;
+  window.addEventListener('touchstart', function (e) {
+    touchY = e.touches[0].clientY;
+    var t = e.target;
+    touchWrap = t && t.closest ? t.closest('.wrap') : null;
+  }, { passive: true });
+  window.addEventListener('touchend', function (e) {
+    if (touchY === null) return;
+    var dy = touchY - e.changedTouches[0].clientY;
+    touchY = null;
+    if (Math.abs(dy) < 46) return;
+    if (touchWrap && touchWrap.scrollHeight > touchWrap.clientHeight + 2) {
+      var atTop = touchWrap.scrollTop <= 1;
+      var atBottom = touchWrap.scrollTop + touchWrap.clientHeight >= touchWrap.scrollHeight - 1;
+      if (dy > 0 && !atBottom) { touchWrap = null; return; }
+      if (dy < 0 && !atTop) { touchWrap = null; return; }
+    }
+    touchWrap = null;
+    go(cur + (dy > 0 ? 1 : -1));
+  }, { passive: true });
+
+  /* 键盘 */
+  window.addEventListener('keydown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.dot')) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      go(cur + 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      go(cur - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      go(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      go(total - 1);
+    }
+  });
+
+  /* 右侧圆点 */
+  dots.forEach(function (dot, i) {
+    dot.addEventListener('click', function () { go(i); });
+  });
+})();
+</script>
+
+</body>
+</html>
